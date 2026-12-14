@@ -1,0 +1,27 @@
+name: Node tests and build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: node-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Dependencias sin descargas de ejecutables
+        run: npm ci --ignore-scripts
+      - name: Pruebas unitarias y servidor HTTP real
+        run: npm test
+      - name: Sintaxis de todas las fuentes JavaScript
+        run: git ls-files '*.js' | xargs -n 1 node --check
+      - name: Build estático
+        run: npm run build

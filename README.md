@@ -4,6 +4,40 @@ Aplicación para descargar contenido propio o autorizado desde URLs públicas co
 
 La versión web también es una PWA instalable.
 
+![Captura real de MediaHub publicada](docs/screenshots/mediahub.jpg)
+
+## Estado y recorrido para evaluación
+
+| Variante | Estado de verificación de esta revisión |
+| --- | --- |
+| Node.js local | 33 pruebas aprobadas; incluye servidor HTTP real y recursos PWA |
+| Frontend web | Build generado y UI publicada revisada en navegador |
+| Descarga multimedia completa | Pendiente con contenido propio/autorizado por plataforma |
+| Portable Windows | Existe la versión 1.1.0; no se validó su ejecución en esta revisión |
+| Vercel Queue / Daemon / Blob | Arquitectura implementada; integración de producción pendiente de verificar |
+
+[Arquitectura y carpetas](docs/ARQUITECTURA.md) · [Validación](docs/VALIDACION.md) · [Cambios](CHANGELOG.md)
+
+### Inicio local reproducible
+
+Requisitos: Node.js 20+, Python 3 para la instalación de `youtube-dl-exec` y FFmpeg para el procesamiento multimedia. Desde la raíz:
+
+```bash
+git clone https://github.com/ledda-prog/descargar_archivos.git
+cd descargar_archivos
+npm ci
+npm start
+```
+
+Abrir `http://127.0.0.1:3000`. `npm ci` instala las versiones del lockfile y puede descargar binarios. Si ya tenés `yt-dlp`/FFmpeg instalados, se pueden indicar sus rutas con `YT_DLP_PATH` y `FFMPEG_PATH`. Las pruebas HTTP y el build no necesitan descargar multimedia.
+
+```bash
+npm test
+npm run build
+```
+
+La aplicación local sirve exclusivamente el HTML y los recursos PWA permitidos; no expone las carpetas del repositorio.
+
 ## Aplicación portable para Windows
 
 La versión de Windows ejecuta el backend, `yt-dlp` y FFmpeg en la PC del usuario. Así, el procesamiento usa su conexión en lugar de una IP de centro de datos. No garantiza que todas las plataformas acepten todos los enlaces y no evade autenticación, DRM ni restricciones.
@@ -11,7 +45,7 @@ La versión de Windows ejecuta el backend, `yt-dlp` y FFmpeg en la PC del usuari
 Para desarrollo:
 
 ```powershell
-npm install
+npm ci
 npm run desktop:dev
 ```
 
@@ -21,7 +55,7 @@ Para generar `release/MediaHub-Portable-<versión>.exe`:
 npm run desktop:dist
 ```
 
-El ejecutable debe publicarse como archivo de una versión en GitHub Releases. El botón **Descargar para Windows** de Vercel apunta siempre a la versión más reciente. Windows puede mostrar una advertencia de SmartScreen mientras el ejecutable no esté firmado digitalmente.
+El ejecutable debe publicarse como archivo de una versión en GitHub Releases. Las versiones existentes se conservan en [GitHub Releases](../../releases). La PWA y el ejecutable portable son formas de instalación diferentes. Windows puede mostrar una advertencia de SmartScreen mientras el ejecutable no esté firmado digitalmente.
 
 ## Iniciar
 
@@ -67,7 +101,7 @@ Configurar esta variable no publica la aplicación ni abre el servidor: por defe
 
 ## Requisitos y pruebas
 
-Node.js 20+, `yt-dlp` y FFmpeg. Ya fueron instalados mediante WinGet para el usuario actual.
+Node.js 20+, `yt-dlp` y FFmpeg. Cada equipo debe instalar sus propias dependencias; la instalación previa de otra computadora no se incluye en el repositorio.
 
 ```powershell
 npm test
@@ -90,7 +124,7 @@ Configuración del proyecto [MediaHub](https://media-hub-umber.vercel.app):
 2. Crear un Blob store **privado** y conectarlo al proyecto. Vercel proporciona `BLOB_READ_WRITE_TOKEN` o la identidad OIDC correspondiente.
 3. Mantener `QUEUE_REGION=iad1` en Production para que API y daemon usen la misma región.
 4. Configurar `PUBLIC_BASE_URL=https://media-hub-umber.vercel.app` si se quiere fijar el enlace compartido.
-5. Desplegar a Production. `vercel.json` crea un daemon `mediahub-worker` en `iad1`; `worker/Dockerfile` instala `yt-dlp` y FFmpeg.
+5. Desplegar a Production. `vercel.json` crea un daemon `mediahub-worker` en `iad1`; el `Dockerfile` de la raíz instala `yt-dlp` y FFmpeg.
 
 Vercel Daemons y Queues están en beta. El plan Hobby permite probarlos dentro de su cuota, pero el procesamiento y la transferencia de multimedia consumen recursos. Los archivos quedan privados y el navegador recibe un enlace firmado por quince minutos.
 
@@ -99,6 +133,10 @@ Para comprobar solamente el frontend local:
 ```powershell
 npm run build
 ```
+
+## Historial y entrega original
+
+El ZIP [MediaHub-Landing-Page.zip](entrega/MediaHub-Landing-Page.zip) y las versiones publicadas se conservan. La rama [portfolio-baseline-2026-12-14](../../tree/portfolio-baseline-2026-12-14) registra el estado anterior a esta revisión. Autor según el manifiesto original: `ledda-prog`.
 
 ## Seguridad para producción
 

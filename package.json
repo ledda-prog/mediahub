@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node backend/server.js",
     "build": "node scripts/build-vercel.js",
-    "test": "node --test backend/test.js",
+    "test": "node --test backend/test.js tests/*.test.js",
     "desktop:dev": "electron .",
     "desktop:dist": "electron-builder --win portable"
   },

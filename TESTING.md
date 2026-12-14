@@ -5,12 +5,12 @@
 Requisito: Node.js 20 o posterior.
 
 ```powershell
-node --test backend/test.js
+npm test
 node --check backend/server.js
 node --check scripts/build-vercel.js
 ```
 
-Las pruebas no descargan contenido ni usan la red. Cubren validación, trabajos cancelables, formatos, fallback sin `Blob`, historial, host local, CORS exacto, build HTTPS de Vercel, configuración pública segura y fallbacks de compartir.
+Las pruebas no descargan contenido ni usan servicios externos. Las pruebas HTTP nuevas usan únicamente loopback con un puerto efímero. Cubren validación, trabajos cancelables, formatos, fallback sin `Blob`, historial, host local, CORS exacto, build HTTPS de Vercel, configuración pública segura y fallbacks de compartir.
 
 ## Build estático
 

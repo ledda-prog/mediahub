@@ -12,6 +12,9 @@ foreach ($command in @('node', 'yt-dlp', 'ffmpeg')) {
   }
 }
 
+$env:YT_DLP_PATH = (Get-Command 'yt-dlp').Source
+$env:FFMPEG_PATH = (Get-Command 'ffmpeg').Source
+
 $server = Start-Process -FilePath 'node' -ArgumentList '.\backend\server.js' -WorkingDirectory $projectRoot -NoNewWindow -PassThru
 try {
   Start-Sleep -Seconds 2

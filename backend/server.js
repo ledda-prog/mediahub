@@ -24,6 +24,13 @@ const { parseAllowedOrigins, resolveListenHost, validatePublicBaseUrl } = requir
 const HOST = resolveListenHost();
 const PORT = Number(process.env.PORT) || 3000;
 const INDEX_PATH = path.join(__dirname, '..', 'index.html');
+// Lista cerrada: nunca exponer código fuente, configuración o archivos arbitrarios.
+const STATIC_FILES = new Map([
+  ['/manifest.webmanifest', 'application/manifest+json'],
+  ['/sw.js', 'application/javascript'],
+  ['/assets/icon.png', 'image/png'],
+  ['/assets/icon.svg', 'image/svg+xml'],
+]);
 const YT_DLP_COMMAND = process.env.YT_DLP_PATH || require('youtube-dl-exec').constants.YOUTUBE_DL_PATH;
 const FFMPEG_PATH = process.env.FFMPEG_PATH || null;
 const MAX_FILE_BYTES = 500 * 1024 * 1024;
@@ -344,6 +351,16 @@ async function startServer({ host = HOST, port = PORT, installSignalHandlers = t
           'Cache-Control': 'no-store',
         });
         return res.end(html);
+      }
+      if (req.method === 'GET' && STATIC_FILES.has(requestUrl.pathname)) {
+        const file = await fsp.readFile(path.join(__dirname, '..', requestUrl.pathname.slice(1)));
+        res.writeHead(200, {
+          'Content-Type': STATIC_FILES.get(requestUrl.pathname),
+          'Content-Length': file.length,
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-cache',
+        });
+        return res.end(file);
       }
       if (req.method === 'GET' && requestUrl.pathname === '/api/health') {
         return sendJson(res, 200, { ok: true });
