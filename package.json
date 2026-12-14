@@ -4,7 +4,7 @@
   "private": true,
   "description": "Descargador local de contenido propio o autorizado",
   "author": "ledda-prog",
-  "repository": "https://github.com/ledda-prog/descargar_archivos",
+  "repository": "https://github.com/ledda-prog/mediahub",
   "main": "desktop/main.js",
   "scripts": {
     "start": "node backend/server.js",

@@ -23,8 +23,8 @@ La versión web también es una PWA instalable.
 Requisitos: Node.js 20+, Python 3 para la instalación de `youtube-dl-exec` y FFmpeg para el procesamiento multimedia. Desde la raíz:
 
 ```bash
-git clone https://github.com/ledda-prog/descargar_archivos.git
-cd descargar_archivos
+git clone https://github.com/ledda-prog/mediahub.git
+cd mediahub
 npm ci
 npm start
 ```
